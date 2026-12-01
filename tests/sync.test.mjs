@@ -208,6 +208,27 @@ describe("mirror sync", () => {
     expect(read(localDir, other)).toBe("Codex default\n");
   });
 
+  test("statechart mirror documents WSL and shell launch for both modes", () => {
+    const rel = "skills/statechart/SKILL.md";
+    const upstream = [
+      "## Run\n",
+      "The launcher selects a runtime. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later. The first positional argument picks the mode.\n",
+      "```sh",
+      "<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]",
+      "```\n",
+      "```sh",
+      "<skill dir>/scripts/statechart FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]",
+      "```\n",
+    ].join("\n");
+    const localDir = tree({});
+    syncComponent({ oldDir: tree({}), newDir: tree({ [rel]: upstream }), localDir, rules: RULES.substitutions, apply: true });
+    const guidance = read(localDir, rel);
+    expect(guidance).toContain("The launcher selects a runtime. On Windows, run the command in WSL. The first positional argument picks the mode.");
+    expect(guidance).not.toContain("On native Windows, run");
+    expect(guidance).toContain('sh "<skill dir>/scripts/statechart" SPEC.tla');
+    expect(guidance).toContain('sh "<skill dir>/scripts/statechart" FILE.lean THEOREM');
+  });
+
   test.each([
     ["scripts/engine.wasm", Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00])],
     ["scripts/blob.dat", Buffer.from([0xff, 0xfe, 0x80])],
