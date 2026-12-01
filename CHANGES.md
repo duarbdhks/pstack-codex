@@ -2,6 +2,22 @@
 
 This record preserves the historical port and the deliberate Codex-native changes. Shared workflow content mirrors upstream; native execution and routing are owned here.
 
+## 0.11.14 upstream sync 43fc4fd (pstack 0.15.50)
+
+### cursor-team-kit: current
+
+- 0 added, 0 updated, 0 deleted
+- port-owned files changed upstream: none
+- warnings: 0
+- compare: https://github.com/cursor/plugins/compare/e46364b8be46000b7df0f260550cd712afbb8d36...43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9
+
+### pstack: changed
+
+- 88 added, 6 updated, 0 deleted
+- port-owned files changed upstream: none
+- warnings: 3
+- compare: https://github.com/cursor/plugins/compare/005d8f6e8ec057b738adcd08a08b30db0478402d...43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9
+
 ## 0.11.13 upstream sync 005d8f6 (pstack 0.15.48)
 
 ### cursor-team-kit: current

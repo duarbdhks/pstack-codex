@@ -1,6 +1,6 @@
 ---
 name: statechart
-description: "Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart"
+description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid"
 disable-model-invocation: true
 ---
 

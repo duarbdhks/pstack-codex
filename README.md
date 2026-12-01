@@ -104,7 +104,7 @@ CI checks generated files, mirror parity with the pinned upstream, plugin invari
 | `/poteto-help` | Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task |
 | `/reframe` | Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them |
 | `/sharpen` | Make a task deeper, not bigger, then rewrite the prompt |
-| `/statechart` | Check a TLA+ model of a system that moves between states, such as a product flow, a protocol, or a service, and draw it as a Mermaid statechart |
+| `/statechart` | Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid |
 
 ## License
 
