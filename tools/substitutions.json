@@ -43,6 +43,12 @@
       "rationale": "native Windows support waits for Java process cleanup to be verified"
     },
     {
+      "path": "skills/statechart/scripts/test/lean-cli.test.ts",
+      "pattern": "command: [launcher],",
+      "replacement": "command: [\"sh\", launcher],",
+      "rationale": "exercise the documented shell invocation for the mirrored launcher"
+    },
+    {
       "path": "skills/statechart/scripts/statechart.ts",
       "pattern": "\nconst USAGE = ",
       "replacement": "\n// shortcut: use WSL until the CLI can clean up Java after a Windows worker exits unexpectedly\nif (process.platform === \"win32\") {\n  console.error(\"Run statechart in WSL on Windows.\");\n  process.exit(2);\n}\n\nconst USAGE = ",
