@@ -26,15 +26,27 @@
     },
     {
       "path": "skills/statechart/SKILL.md",
-      "pattern": "<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]",
-      "replacement": "sh \"<skill dir>/scripts/statechart\" SPEC.tla [--config FILE] [--view FILE] [--out DIR]",
+      "pattern": "\n<skill dir>/scripts/statechart ",
+      "replacement": "\nsh \"<skill dir>/scripts/statechart\" ",
       "rationale": "the POSIX shell can run the mirrored launcher with its checked-in file mode"
     },
     {
       "path": "skills/statechart/SKILL.md",
-      "pattern": "`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.",
-      "replacement": "The POSIX launcher selects a TypeScript runtime. On Windows, run the command in WSL.",
+      "pattern": "`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one.",
+      "replacement": "The POSIX launcher selects a TypeScript runtime.",
+      "rationale": "preserve the launcher introduction for the currently pinned guide"
+    },
+    {
+      "path": "skills/statechart/SKILL.md",
+      "pattern": "On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.",
+      "replacement": "On Windows, run the command in WSL.",
       "rationale": "native Windows support waits for Java process cleanup to be verified"
+    },
+    {
+      "path": "skills/statechart/scripts/test/lean-cli.test.ts",
+      "pattern": "command: [launcher],",
+      "replacement": "command: [\"sh\", launcher],",
+      "rationale": "exercise the documented shell invocation for the mirrored launcher"
     },
     {
       "path": "skills/statechart/scripts/statechart.ts",
