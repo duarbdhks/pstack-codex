@@ -4,7 +4,7 @@
     "pstack": {
       "upstreamPath": "pstack",
       "localPath": "plugins/pstack",
-      "sha": "005d8f6e8ec057b738adcd08a08b30db0478402d",
+      "sha": "43fc4fd50d73f4f32cca95cf8563a4c7b24b80c9",
       "exclude": [
         {
           "pathPrefix": "automations/",
