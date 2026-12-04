@@ -101,6 +101,7 @@ CI checks generated files, mirror parity with the pinned upstream, plugin invari
 | `/ketchup` | Catch the user up on what changed in this chat since their last message, in plain words and small visuals |
 | `/ketchup-video` | Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it |
 | `/maintain-formal-verification-skill` | Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code |
+| `/no-prose` | Audit unstructured agent-facing prose, replace enforceable rules with code, types, lints, and tests, and prune remaining text by blinded ablation |
 | `/poteto-help` | Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task |
 | `/reframe` | Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them |
 | `/sharpen` | Make a task deeper, not bigger, then rewrite the prompt |
