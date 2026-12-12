@@ -2,6 +2,12 @@
 
 This record preserves the historical port and the deliberate Codex-native changes. Shared workflow content mirrors upstream; native execution and routing are owned here.
 
+## 0.11.16 OCX model refresh
+
+GPT-6.3 Astra is the default for implementation and judgment. Adaptive routing uses Astra at `high` for tiers that used Sol at `max`. Higher tiers keep Astra at `xhigh`, and routine and bounded evidence tasks keep Luna at `max`.
+
+The catalog also offers GPT-6.2 Sol, GPT-6.1 Terra, Claude Opus 5.5, Sonnet 5.5, and Fable 5.2. Opus replaces Grok on panels. DeepSeek Flash leaves the catalog. Existing user selections and OCX fallbacks remain in the local model sheet.
+
 ## 0.11.15 upstream sync aa9d1df (pstack 0.15.51)
 
 ### cursor-team-kit: current

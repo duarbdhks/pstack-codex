@@ -29,4 +29,4 @@ If a runtime rejects the translated type, stop. Do not substitute another type s
 
 Legacy Grok mappings, stamped from `models.json`.
 
-`gpt-6.1-sol` becomes `ocx-gpt-6-1-sol`. `gpt-6-astra` becomes `ocx-gpt-6-astra`. `gpt-6-luna` becomes `ocx-gpt-6-luna`.
+`gpt-6.3-astra` becomes `ocx-gpt-6-3-astra`. `gpt-6-luna` becomes `ocx-gpt-6-luna`. `gpt-6.2-sol` becomes `ocx-gpt-6-2-sol`.

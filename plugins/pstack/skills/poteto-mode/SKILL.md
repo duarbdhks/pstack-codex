@@ -105,12 +105,12 @@ Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `too
 
 On Codex, dispatch each role below with the [Codex spawn contract](references/codex-tools.md#codex-spawn-contract): `agent_type: "default"`, the role as `task_name`, and the `model` and `reasoning_effort` pair resolved by [Codex routing](references/codex-routing.md). An omitted model inherits the parent and is an error.
 
-- feature, refactoring: `gpt-6.1-sol`
-- bug-fix: `gpt-6.1-sol`
-- perf-issue: `gpt-6.1-sol`
-- hillclimb: `gpt-6.1-sol`
-- judgment and prose: `gpt-6-astra`
-- strongest judgment: `gpt-6-astra`
+- feature, refactoring: `gpt-6.3-astra`
+- bug-fix: `gpt-6.3-astra`
+- perf-issue: `gpt-6.3-astra`
+- hillclimb: `gpt-6.3-astra`
+- judgment and prose: `gpt-6.3-astra`
+- strongest judgment: `gpt-6.3-astra`
 
 ## Codex runtime
 
