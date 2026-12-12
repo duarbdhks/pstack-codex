@@ -21,18 +21,18 @@ const catalog = JSON.parse(readFileSync(join(import.meta.dir, "../plugins/pstack
 
 const CONTRACT = {
   "gpt-6-luna": ["medium", "high", "max"],
-  "gpt-6.1-sol": ["medium", "high", "xhigh", "max"],
-  "gpt-6-astra": ["high", "xhigh"],
-  "xai/grok-4.7": ["high"],
+  "gpt-6.2-sol": ["medium", "high", "xhigh"],
+  "gpt-6.3-astra": ["high", "xhigh"],
+  "anthropic/claude-opus-5-5": ["high", "xhigh"],
 };
 const LUNA_HIGH = { model: "gpt-6-luna", effort: "high" };
-const SOL_HIGH = { model: "gpt-6.1-sol", effort: "high" };
-const SOL_XHIGH = { model: "gpt-6.1-sol", effort: "xhigh" };
-const ASTRA_XHIGH = { model: "gpt-6-astra", effort: "xhigh" };
+const SOL_HIGH = { model: "gpt-6.2-sol", effort: "high" };
+const SOL_XHIGH = { model: "gpt-6.2-sol", effort: "xhigh" };
+const ASTRA_XHIGH = { model: "gpt-6.3-astra", effort: "xhigh" };
 const LUNA_MAX = { model: "gpt-6-luna", effort: "max" };
-const SOL_MAX = { model: "gpt-6.1-sol", effort: "max" };
+const ASTRA_HIGH = { model: "gpt-6.3-astra", effort: "high" };
 const OCX_OFF = { ok: false, reason: "OCX proxy is not running" };
-const OCX_ON = { ok: true, ...SOL_HIGH };
+const OCX_ON = { ok: true, ...ASTRA_HIGH };
 const ROUTINE = { difficulty: "routine", failureCost: "low", reasoningDepth: "shallow" };
 
 const SHEET = {
@@ -44,10 +44,10 @@ const SHEET = {
     "bug-fix": { source: "ocx", fallback: SOL_XHIGH },
     "architect runners": [
       { source: "ocx", fallback: ASTRA_XHIGH },
-      { source: "ocx", fallback: SOL_XHIGH },
-      { source: "ocx", fallback: SOL_XHIGH },
+      { source: "ocx", fallback: ASTRA_HIGH },
+      { source: "ocx", fallback: { model: "anthropic/claude-opus-5-5", effort: "xhigh" } },
     ],
-    "interrogate reviewers": [SOL_HIGH, { model: "xai/grok-4.7", effort: "high" }],
+    "interrogate reviewers": [SOL_HIGH, { model: "anthropic/claude-opus-5-5", effort: "high" }],
   },
 };
 
@@ -59,9 +59,9 @@ describe("models.json codexRouting", () => {
     expect(catalog.codexRouting).toEqual({
       version: 1,
       profiles: {
-        evidence: [LUNA_MAX, LUNA_MAX, SOL_MAX],
-        implementation: [SOL_MAX, SOL_MAX, ASTRA_XHIGH],
-        judgment: [SOL_MAX, ASTRA_XHIGH, ASTRA_XHIGH],
+        evidence: [LUNA_MAX, LUNA_MAX, ASTRA_HIGH],
+        implementation: [ASTRA_HIGH, ASTRA_HIGH, ASTRA_XHIGH],
+        judgment: [ASTRA_HIGH, ASTRA_XHIGH, ASTRA_XHIGH],
       },
     });
     const profiles = Object.fromEntries(catalog.roles.map((r) => [r.role, r.profile]));
@@ -84,7 +84,7 @@ describe("models.json codexRouting", () => {
       "architect runners": "judgment",
       "interrogate reviewers": "judgment",
     });
-    expect(catalog.panel).toEqual(["gpt-6-astra", "gpt-6.1-sol", "grok-4.7"]);
+    expect(catalog.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
   });
 
   test("the default loader prefers the generated sibling and falls back to the source", () => {
@@ -126,7 +126,7 @@ describe("adaptive tiers", () => {
     ["complex", "high", "standard", 2],
     ["complex", "high", "deep", 2],
   ];
-  const IMPLEMENTATION = [SOL_MAX, SOL_MAX, ASTRA_XHIGH];
+  const IMPLEMENTATION = [ASTRA_HIGH, ASTRA_HIGH, ASTRA_XHIGH];
 
   test("covers all 27 task combinations", () => {
     expect(new Set(TIERS.map((row) => row.slice(0, 3).join("/"))).size).toBe(27);
@@ -164,7 +164,7 @@ describe("resolveBatch", () => {
       requested: ASTRA_XHIGH,
       task,
       contractDigest: contractDigest(CONTRACT),
-      spawn: { agent_type: "default", task_name: "architect runners", model: "gpt-6-astra", reasoning_effort: "xhigh", fork_turns: "none", message: "design it" },
+      spawn: { agent_type: "default", task_name: "architect runners", model: "gpt-6.3-astra", reasoning_effort: "xhigh", fork_turns: "none", message: "design it" },
     });
     expect("message" in result.entries[3].spawn).toBe(false);
   });
@@ -182,9 +182,9 @@ describe("resolveBatch", () => {
     });
     expect(pairs(result)).toEqual([
       ["fallback", "gpt-6-luna", "max"],
-      ["fallback", "gpt-6-astra", "xhigh"],
+      ["fallback", "gpt-6.3-astra", "xhigh"],
       ["fallback", "gpt-6-luna", "max"],
-      ["fallback", "gpt-6-astra", "xhigh"],
+      ["fallback", "gpt-6.3-astra", "xhigh"],
     ]);
     expect(result.entries.map((e) => e.profile)).toEqual(["evidence", "implementation", "evidence", "judgment"]);
   });
@@ -192,7 +192,7 @@ describe("resolveBatch", () => {
   test("an opted-in implementation default uses its own minimum tier", () => {
     const config = { ...SHEET, defaults: { ...SHEET.defaults, implementation: { source: "adaptive", profile: "implementation" } } };
     const result = resolve({ config, adaptiveAllowed: true, entries: [{ role: "hillclimb", task: ROUTINE }] });
-    expect(result.entries[0]).toMatchObject({ source: "adaptive", profile: "implementation", tier: 0, requested: SOL_MAX });
+    expect(result.entries[0]).toMatchObject({ source: "adaptive", profile: "implementation", tier: 0, requested: ASTRA_HIGH });
   });
 
   test("an unknown role outside sheet and catalog is an error", () => {
@@ -207,19 +207,19 @@ describe("resolveBatch", () => {
     const result = resolve({ config: SHEET, entries: [{ role: "architect runners" }, { role: "bug-fix" }] }, ocx);
     expect(reads).toBe(1);
     expect(pairs(result)).toEqual([
-      ["ocx", "gpt-6.1-sol", "high"],
-      ["ocx", "gpt-6.1-sol", "high"],
-      ["ocx", "gpt-6.1-sol", "high"],
-      ["ocx", "gpt-6.1-sol", "high"],
+      ["ocx", "gpt-6.3-astra", "high"],
+      ["ocx", "gpt-6.3-astra", "high"],
+      ["ocx", "gpt-6.3-astra", "high"],
+      ["ocx", "gpt-6.3-astra", "high"],
     ]);
   });
 
   test("unavailable OCX restores each slot's own fallback and reports the reason", () => {
     const result = resolve({ config: SHEET, entries: [{ role: "architect runners" }] });
     expect(pairs(result)).toEqual([
-      ["fallback", "gpt-6-astra", "xhigh"],
-      ["fallback", "gpt-6.1-sol", "xhigh"],
-      ["fallback", "gpt-6.1-sol", "xhigh"],
+      ["fallback", "gpt-6.3-astra", "xhigh"],
+      ["fallback", "gpt-6.3-astra", "high"],
+      ["fallback", "anthropic/claude-opus-5-5", "xhigh"],
     ]);
     expect(result.entries.every((e) => e.reason === "OCX proxy is not running")).toBe(true);
   });
@@ -235,25 +235,31 @@ describe("resolveBatch", () => {
   });
 
   test("an OCX injection outside the request contract falls back", () => {
-    const result = resolve({ config: SHEET, entries: [{ role: "bug-fix" }] }, { ok: true, model: "anthropic/claude-opus-5-5", effort: "high" });
-    expect(result.entries[0]).toMatchObject({ source: "fallback", requested: SOL_XHIGH, reason: "OCX injection anthropic/claude-opus-5-5/high is not supported by the request contract" });
+    const result = resolve({ config: SHEET, entries: [{ role: "bug-fix" }] }, { ok: true, model: "anthropic/claude-sonnet-5-5", effort: "high" });
+    expect(result.entries[0]).toMatchObject({ source: "fallback", requested: SOL_XHIGH, reason: "OCX injection anthropic/claude-sonnet-5-5/high is not supported by the request contract" });
   });
 
   test("the fallback is validated even when OCX works", () => {
-    const sheet = { roles: { "bug-fix": { source: "ocx", fallback: { model: "gpt-6-astra", effort: "medium" } } } };
+    const sheet = { roles: { "bug-fix": { source: "ocx", fallback: { model: "gpt-6.3-astra", effort: "medium" } } } };
     expect(resolve({ config: sheet, entries: [{ role: "bug-fix" }] }, OCX_ON).errors).toEqual([
-      "entries[0]: OCX fallback gpt-6-astra/medium is not supported by the request contract",
+      "entries[0]: OCX fallback gpt-6.3-astra/medium is not supported by the request contract",
     ]);
   });
 
-  test("fixed selections are checked against the request contract, not the catalog", () => {
+  test("a fixed model outside the catalog can run when the contract supports it", () => {
+    const config = { roles: { "bug-fix": { model: "example/external", effort: "high" } } };
+    const result = resolve({ config, contract: { "example/external": ["high"] }, entries: [{ role: "bug-fix" }] });
+    expect(pairs(result)).toEqual([["fixed", "example/external", "high"]]);
+  });
+
+  test("fixed panel slots must each be supported by the request contract", () => {
     const result = resolve({ config: SHEET, entries: [{ role: "interrogate reviewers" }] }, OCX_ON);
     expect(pairs(result)).toEqual([
-      ["fixed", "gpt-6.1-sol", "high"],
-      ["fixed", "xai/grok-4.7", "high"],
+      ["fixed", "gpt-6.2-sol", "high"],
+      ["fixed", "anthropic/claude-opus-5-5", "high"],
     ]);
-    const narrow = resolveBatch({ contract: { "gpt-6.1-sol": ["high"] }, config: SHEET, entries: [{ role: "interrogate reviewers" }] }, { catalog, ocx: OCX_ON });
-    expect(narrow.errors).toEqual(["entries[0]: fixed selection xai/grok-4.7/high is not supported by the request contract"]);
+    const narrow = resolveBatch({ contract: { "gpt-6.2-sol": ["high"] }, config: SHEET, entries: [{ role: "interrogate reviewers" }] }, { catalog });
+    expect(narrow.errors).toEqual(["entries[0]: fixed selection anthropic/claude-opus-5-5/high is not supported by the request contract"]);
   });
 
   test("an explicit user pair beats the sheet and adaptive routing for every slot", () => {
@@ -272,10 +278,10 @@ describe("resolveBatch", () => {
 
   test("adaptive tiers outside the request contract are rejected, not substituted", () => {
     const result = resolveBatch(
-      { contract: { "gpt-6.1-sol": ["high"] }, adaptiveAllowed: true, entries: [{ role: "bug-fix", task: ROUTINE }] },
+      { contract: { "gpt-6.2-sol": ["high"] }, adaptiveAllowed: true, entries: [{ role: "bug-fix", task: ROUTINE }] },
       { catalog, ocx: () => OCX_OFF },
     );
-    expect(result.errors).toEqual(["entries[0]: adaptive implementation tier 0 gpt-6.1-sol/max is not supported by the request contract"]);
+    expect(result.errors).toEqual(["entries[0]: adaptive implementation tier 0 gpt-6.3-astra/high is not supported by the request contract"]);
   });
 
   test("a sheet's source: adaptive needs adaptiveAllowed and may name a profile", () => {
@@ -284,18 +290,18 @@ describe("resolveBatch", () => {
       "entries[0]: adaptive selection requires adaptiveAllowed",
     ]);
     const allowed = resolve({ config: sheet, adaptiveAllowed: true, entries: [{ role: "how explorer", task: ROUTINE }] });
-    expect(allowed.entries[0]).toMatchObject({ source: "adaptive", profile: "judgment", tier: 0, requested: SOL_MAX });
+    expect(allowed.entries[0]).toMatchObject({ source: "adaptive", profile: "judgment", tier: 0, requested: ASTRA_HIGH });
     expect(resolve({ config: sheet, adaptiveAllowed: true, entries: [{ role: "how explorer" }] }).errors).toEqual([
       "entries[0]: adaptive selection requires task",
     ]);
   });
 
   test.each([
-    ["OCX mixed with a fixed pair", { source: "ocx", model: "gpt-6.1-sol", effort: "high", fallback: SOL_HIGH }, 'roles."bug-fix": OCX selection mixes in model, effort'],
+    ["OCX mixed with a fixed pair", { source: "ocx", model: "gpt-6.2-sol", effort: "high", fallback: SOL_HIGH }, 'roles."bug-fix": OCX selection mixes in model, effort'],
     ["OCX without fallback", { source: "ocx" }, 'roles."bug-fix".fallback: expected {model, effort}'],
-    ["incomplete fallback", { source: "ocx", fallback: { model: "gpt-6.1-sol" } }, 'roles."bug-fix".fallback: model and effort must both be non-empty strings'],
-    ["model without effort", { model: "gpt-6.1-sol" }, 'roles."bug-fix": model and effort must both be non-empty strings'],
-    ["adaptive with a pair", { source: "adaptive", model: "gpt-6.1-sol" }, 'roles."bug-fix": adaptive selection mixes in model'],
+    ["incomplete fallback", { source: "ocx", fallback: { model: "gpt-6.2-sol" } }, 'roles."bug-fix".fallback: model and effort must both be non-empty strings'],
+    ["model without effort", { model: "gpt-6.2-sol" }, 'roles."bug-fix": model and effort must both be non-empty strings'],
+    ["adaptive with a pair", { source: "adaptive", model: "gpt-6.2-sol" }, 'roles."bug-fix": adaptive selection mixes in model'],
     ["unknown source", { source: "auto" }, 'roles."bug-fix": unknown source "auto"'],
   ])("rejects %s before dispatch", (_name, selection, message) => {
     const result = resolve({ config: { roles: { "bug-fix": selection } }, entries: [{ role: "judgment" }] }, OCX_ON);
@@ -318,7 +324,7 @@ describe("resolveBatch", () => {
 
 describe("readOcx", () => {
   const STATUS = { proxy: { running: true }, startup: { routingKind: "opencodex-local" } };
-  const AGENT = { injection: { multiAgentGuidanceEnabled: true, model: "gpt-6.1-sol", effort: "high", efforts: ["medium", "high"] } };
+  const AGENT = { injection: { multiAgentGuidanceEnabled: true, model: "gpt-6.2-sol", effort: "high", efforts: ["medium", "high"] } };
   const transport = (responses) => {
     const calls = [];
     const run = (cmd, args, timeoutMs) => {
@@ -331,7 +337,7 @@ describe("readOcx", () => {
 
   test("accepts healthy local routing and calls each command once with a 5s timeout", () => {
     const { calls, run } = transport({ status: ok(STATUS), agent: ok(AGENT) });
-    expect(readOcx(run)).toEqual({ ok: true, model: "gpt-6.1-sol", effort: "high" });
+    expect(readOcx(run)).toEqual({ ok: true, model: "gpt-6.2-sol", effort: "high" });
     expect(calls).toEqual([
       ["ocx", "status", "--json", 5000],
       ["ocx", "agent", "status", "--json", 5000],
@@ -367,7 +373,7 @@ describe("escalate", () => {
   test("verifies the named native child, moves one tier up, and permits only one escalation", () => {
     const result = run(safe);
     expect(result.ok).toBe(true);
-    expect(result.receipt).toMatchObject({ tier: 1, escalation: 1, requested: ASTRA_XHIGH, verifiedAttempt: { threadId: THREAD, actual: receipt.requested }, spawn: { model: "gpt-6-astra", reasoning_effort: "xhigh", fork_turns: "none" } });
+    expect(result.receipt).toMatchObject({ tier: 1, escalation: 1, requested: ASTRA_XHIGH, verifiedAttempt: { threadId: THREAD, actual: receipt.requested }, spawn: { model: "gpt-6.3-astra", reasoning_effort: "xhigh", fork_turns: "none" } });
     expect(run({ ...safe, receipt: result.receipt }, SOL_HIGH).reasons).toEqual(["this selection was already escalated"]);
   });
 
@@ -408,7 +414,7 @@ describe("verify", () => {
     { type: "session_meta", payload: { id: THREAD } },
     { type: "turn_context", payload: { model: "gpt-6-luna", effort: "medium" } },
     { type: "response_item", payload: {} },
-    { type: "turn_context", payload: { model: "gpt-6.1-sol", effort: "high" } },
+    { type: "turn_context", payload: { model: "gpt-6.2-sol", effort: "high" } },
   );
   const io = (files) => ({
     readText: (path) => {
@@ -506,7 +512,7 @@ describe("route.mjs CLI", () => {
     writeFileSync(path, "# sheet\n\n" + "\x60\x60\x60yaml\n" + yaml + "\x60\x60\x60\n" + extra);
     return path;
   };
-  const FIXED_YAML = 'defaults:\n  judgment: {model: gpt-6-astra, effort: xhigh}\n  evidence: {model: gpt-6-luna, effort: max}\nroles:\n  "bug-fix": {model: gpt-6.1-sol, effort: xhigh}\n';
+  const FIXED_YAML = 'defaults:\n  judgment: {model: gpt-6.3-astra, effort: xhigh}\n  evidence: {model: gpt-6-luna, effort: max}\nroles:\n  "bug-fix": {model: gpt-6.2-sol, effort: xhigh}\n';
   const request = { contract: CONTRACT, entries: [{ role: "bug-fix", task: ROUTINE }] };
 
   test("resolves from the default sheet under CODEX_HOME", () => {
@@ -553,7 +559,7 @@ describe("route.mjs CLI", () => {
     writeFileSync(policy, "# policy\n" + POLICY_MARKER + "\nsource: adaptive\n<!-- /pstack-routing:1 -->\n");
     const allowed = run(["resolve", "--policy", policy], adaptive, dir);
     expect(allowed.status).toBe(0);
-    expect(JSON.parse(allowed.stdout).entries[0]).toMatchObject({ source: "adaptive", tier: 0, requested: SOL_MAX });
+    expect(JSON.parse(allowed.stdout).entries[0]).toMatchObject({ source: "adaptive", tier: 0, requested: ASTRA_HIGH });
   });
 
   test("a missing default sheet without adaptive authorization fails the batch", () => {

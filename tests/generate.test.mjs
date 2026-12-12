@@ -17,27 +17,36 @@ describe("prompt stubs", () => {
 });
 
 describe("model policy", () => {
-  test("routes GPT-6 roles without adding a simultaneous DeepSeek seat", () => {
+  test("lists the seven OCX models and defaults implementation and judgment to Astra", () => {
     const roles = Object.fromEntries(models.roles.map(({ role, models }) => [role, models]));
-    expect(models.singleRoleDefault).toBe("gpt-6-astra");
-    expect(models.panel).toEqual(["gpt-6-astra", "gpt-6.1-sol", "grok-4.7"]);
+    expect(models.singleRoleDefault).toBe("gpt-6.3-astra");
+    expect(models.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
     for (const role of ["feature, refactoring", "bug-fix", "perf-issue", "hillclimb"]) {
-      expect(roles[role]).toEqual(["gpt-6.1-sol"]);
+      expect(roles[role]).toEqual(["gpt-6.3-astra"]);
     }
     for (const role of ["how explorer", "why investigators", "reflect tooling", "swarm workers"]) {
       expect(roles[role]).toEqual(["gpt-6-luna"]);
     }
     for (const role of ["judgment and prose", "strongest judgment", "how explainer", "why synthesizer", "reflect judgment, divergent, synthesizer", "arena cross-judge pool"]) {
-      expect(roles[role]).toEqual(["gpt-6-astra"]);
+      expect(roles[role]).toEqual(["gpt-6.3-astra"]);
     }
     expect(roles["how critics"]).toBeUndefined();
-    expect(roles["arena runners"]).toEqual(["gpt-6.1-sol", "grok-4.7"]);
+    expect(roles["arena runners"]).toEqual(["gpt-6.3-astra", "anthropic/claude-opus-5-5"]);
     expect(roles["architect runners"]).toEqual(models.panel);
-    expect(roles["interrogate reviewers"]).toEqual(["gpt-6.1-sol", "grok-4.7"]);
-    expect(models.available.find(({ slug }) => slug === "deepseek-flash")).toEqual({ label: "DeepSeek Flash", slug: "deepseek-flash" });
-    expect(models.available.find(({ slug }) => slug === "grok-4.7")?.spawn.codex).toBe("xai/grok-4.7");
-    expect(models.available.find(({ slug }) => slug === "anthropic/claude-opus-5-5")).toEqual({ label: "Claude Opus 5.5", slug: "anthropic/claude-opus-5-5" });
-    expect(setupModelsSection(models)).toContain("Claude Opus 5.5 (`anthropic/claude-opus-5-5`)");
+    expect(roles["interrogate reviewers"]).toEqual(["gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
+    expect(models.available.map(({ slug }) => slug).sort()).toEqual([
+      "anthropic/claude-fable-5-2",
+      "anthropic/claude-opus-5-5",
+      "anthropic/claude-sonnet-5-5",
+      "gpt-6-luna",
+      "gpt-6.1-terra",
+      "gpt-6.2-sol",
+      "gpt-6.3-astra",
+    ]);
+    const setup = setupModelsSection(models);
+    expect(setup).toContain("GPT-6.3 Astra (`gpt-6.3-astra`)");
+    expect(setup).toContain("GPT-6.2 Sol (`gpt-6.2-sol`)");
+    expect(setup).toContain("Claude Opus 5.5 (`anthropic/claude-opus-5-5`)");
   });
 
   test("routes every Codex role and panel slot through the shared policy", () => {
@@ -48,13 +57,12 @@ describe("model policy", () => {
     expect(prose).toContain("model and effort unchanged");
     expect(prose).toContain("Preserve all panel slots");
     expect(prose).not.toContain("Otherwise skip that panel seat");
-    expect(prose).not.toContain("xai/grok-4.7-build-fast");
     expect(prose).toContain("Adaptive selections");
-    expect(prose).not.toContain("ocx-gpt-6-1-sol");
+    expect(prose).not.toContain("ocx-gpt-");
     const legacy = legacyModelNamesSection(models);
-    expect(legacy).toContain("`gpt-6.1-sol` becomes `ocx-gpt-6-1-sol`");
+    expect(legacy).toContain("`gpt-6.2-sol` becomes `ocx-gpt-6-2-sol`");
     expect(legacy).toContain("`gpt-6-luna` becomes `ocx-gpt-6-luna`");
-    expect(legacy).not.toContain("ocx-deepseek-flash");
+    expect(legacy).toContain("`gpt-6.3-astra` becomes `ocx-gpt-6-3-astra`");
   });
 
   test("Codex setup preserves YAML selections instead of applying the Claude template", () => {
@@ -74,7 +82,7 @@ describe("routing catalog generation", () => {
   test("profiles and role references are generated from a validated catalog", () => {
     expect(() => validateRoutingCatalog(models)).not.toThrow();
     const table = dispatchProfilesSection(models);
-    expect(table).toContain("| evidence | `gpt-6-luna` / `max` | `gpt-6-luna` / `max` | `gpt-6.1-sol` / `max` |");
+    expect(table).toContain("| evidence | `gpt-6-luna` / `max` | `gpt-6-luna` / `max` | `gpt-6.3-astra` / `high` |");
     const missing = structuredClone(models);
     delete missing.codexRouting.profiles.evidence;
     expect(() => validateRoutingCatalog(missing)).toThrow("missing profile");
@@ -97,20 +105,20 @@ describe("routing catalog generation", () => {
     }
     const modelPath = join(fixture, "plugins/pstack/models.json");
     const changed = JSON.parse(readFileSync(modelPath, "utf8"));
-    changed.codexRouting.profiles.implementation[0].effort = "high";
+    changed.codexRouting.profiles.implementation[0].effort = "medium";
     writeFileSync(modelPath, JSON.stringify(changed));
     const interrogatePath = join(fixture, "plugins/pstack/skills/interrogate/SKILL.md");
     writeFileSync(interrogatePath, "---\nname: interrogate\ndescription: Review a change.\n---\n\n# Interrogate\n\nUse arena with the interrogate reviewers role.\n");
     const generate = () => execFileSync(process.execPath, ["tools/generate.mjs"], { cwd: fixture, stdio: ["ignore", "pipe", "pipe"] });
     generate();
     const interrogate = readFileSync(interrogatePath, "utf8");
-    expect(interrogate).toContain("- interrogate reviewers: `gpt-6.1-sol`, `grok-4.7`");
+    expect(interrogate).toContain("- interrogate reviewers: `gpt-6.2-sol`, `anthropic/claude-opus-5-5`");
     expect(interrogate).toContain("[Codex spawn contract](../poteto-mode/references/codex-tools.md#codex-spawn-contract)");
     expect(interrogate).toContain("## Codex runtime");
     expect(interrogate).not.toContain("| Subagent | Default model |");
     const bundled = join(fixture, "plugins/pstack/skills/poteto-mode/scripts/models.generated.json");
     expect(JSON.parse(readFileSync(bundled, "utf8"))).toEqual(changed);
-    expect(readFileSync(join(fixture, "plugins/pstack/skills/poteto-mode/references/codex-routing.md"), "utf8")).toContain("| implementation | `gpt-6.1-sol` / `high`");
+    expect(readFileSync(join(fixture, "plugins/pstack/skills/poteto-mode/references/codex-routing.md"), "utf8")).toContain("| implementation | `gpt-6.3-astra` / `medium`");
     const digests = () => files.filter((path) => existsSync(join(fixture, path))).map((path) => [path, createHash("sha256").update(readFileSync(join(fixture, path))).digest("hex")]);
     const before = digests();
     generate();
@@ -131,12 +139,12 @@ describe("routing catalog generation", () => {
     const scripts = join(fixture, "plugins/pstack/skills/poteto-mode/scripts");
     for (const path of ["route.mjs", "models.generated.json"]) copyFileSync(join(scripts, path), join(standalone, path));
     const config = join(standalone, "pstack-models.md");
-    writeFileSync(config, '```yaml\nroles:\n  bug-fix: {model: gpt-6.1-sol, effort: high}\n```\n');
+    writeFileSync(config, '```yaml\nroles:\n  bug-fix: {model: gpt-6.2-sol, effort: high}\n```\n');
     const output = execFileSync(process.execPath, [join(standalone, "route.mjs"), "resolve", "--config", config], {
-      input: JSON.stringify({ contract: { "gpt-6.1-sol": ["high"] }, entries: [{ role: "bug-fix", message: "inspect this isolated fixture" }] }),
+      input: JSON.stringify({ contract: { "gpt-6.2-sol": ["high"] }, entries: [{ role: "bug-fix", message: "inspect this isolated fixture" }] }),
       encoding: "utf8", stdio: ["pipe", "pipe", "pipe"],
     });
-    expect(JSON.parse(output).entries[0].spawn).toEqual({ agent_type: "default", task_name: "bug-fix", model: "gpt-6.1-sol", reasoning_effort: "high", fork_turns: "none", message: "inspect this isolated fixture" });
+    expect(JSON.parse(output).entries[0].spawn).toEqual({ agent_type: "default", task_name: "bug-fix", model: "gpt-6.2-sol", reasoning_effort: "high", fork_turns: "none", message: "inspect this isolated fixture" });
   });
 });
 
