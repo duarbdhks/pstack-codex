@@ -1,37 +1,38 @@
 {
-  "singleRoleDefault": "gpt-6-astra",
+  "singleRoleDefault": "gpt-6.3-astra",
   "panel": [
-    "gpt-6-astra",
-    "gpt-6.1-sol",
-    "grok-4.7"
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "anthropic/claude-opus-5-5"
   ],
   "available": [
     {
-      "label": "GPT-6 Astra",
-      "slug": "gpt-6-astra"
+      "label": "GPT-6.3 Astra",
+      "slug": "gpt-6.3-astra"
     },
     {
-      "label": "GPT-6.1 Sol",
-      "slug": "gpt-6.1-sol"
+      "label": "GPT-6.2 Sol",
+      "slug": "gpt-6.2-sol"
     },
     {
-      "label": "Claude Opus 5.5",
-      "slug": "anthropic/claude-opus-5-5"
+      "label": "GPT-6.1 Terra",
+      "slug": "gpt-6.1-terra"
     },
     {
       "label": "GPT-6 Luna",
       "slug": "gpt-6-luna"
     },
     {
-      "label": "Grok 4.7",
-      "slug": "grok-4.7",
-      "spawn": {
-        "codex": "xai/grok-4.7"
-      }
+      "label": "Claude Opus 5.5",
+      "slug": "anthropic/claude-opus-5-5"
     },
     {
-      "label": "DeepSeek Flash",
-      "slug": "deepseek-flash"
+      "label": "Claude Sonnet 5.5",
+      "slug": "anthropic/claude-sonnet-5-5"
+    },
+    {
+      "label": "Claude Fable 5.2",
+      "slug": "anthropic/claude-fable-5-2"
     }
   ],
   "codexRouting": {
@@ -47,35 +48,35 @@
           "effort": "max"
         },
         {
-          "model": "gpt-6.1-sol",
-          "effort": "max"
+          "model": "gpt-6.3-astra",
+          "effort": "high"
         }
       ],
       "implementation": [
         {
-          "model": "gpt-6.1-sol",
-          "effort": "max"
+          "model": "gpt-6.3-astra",
+          "effort": "high"
         },
         {
-          "model": "gpt-6.1-sol",
-          "effort": "max"
+          "model": "gpt-6.3-astra",
+          "effort": "high"
         },
         {
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "effort": "xhigh"
         }
       ],
       "judgment": [
         {
-          "model": "gpt-6.1-sol",
-          "effort": "max"
+          "model": "gpt-6.3-astra",
+          "effort": "high"
         },
         {
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "effort": "xhigh"
         },
         {
-          "model": "gpt-6-astra",
+          "model": "gpt-6.3-astra",
           "effort": "xhigh"
         }
       ]
@@ -85,7 +86,7 @@
     {
       "role": "feature, refactoring",
       "models": [
-        "gpt-6.1-sol"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "implementation"
@@ -93,7 +94,7 @@
     {
       "role": "bug-fix",
       "models": [
-        "gpt-6.1-sol"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "implementation"
@@ -101,7 +102,7 @@
     {
       "role": "perf-issue",
       "models": [
-        "gpt-6.1-sol"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "implementation"
@@ -109,7 +110,7 @@
     {
       "role": "hillclimb",
       "models": [
-        "gpt-6.1-sol"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "implementation"
@@ -117,7 +118,7 @@
     {
       "role": "judgment and prose",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "judgment"
@@ -125,7 +126,7 @@
     {
       "role": "strongest judgment",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "poteto-mode",
       "profile": "judgment"
@@ -141,7 +142,7 @@
     {
       "role": "how explainer",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "how",
       "profile": "judgment"
@@ -157,7 +158,7 @@
     {
       "role": "why synthesizer",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "why",
       "profile": "judgment"
@@ -173,7 +174,7 @@
     {
       "role": "reflect judgment, divergent, synthesizer",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "reflect",
       "profile": "judgment"
@@ -181,8 +182,8 @@
     {
       "role": "arena runners",
       "models": [
-        "gpt-6.1-sol",
-        "grok-4.7"
+        "gpt-6.3-astra",
+        "anthropic/claude-opus-5-5"
       ],
       "skill": "arena",
       "profile": "implementation"
@@ -190,7 +191,7 @@
     {
       "role": "arena cross-judge pool",
       "models": [
-        "gpt-6-astra"
+        "gpt-6.3-astra"
       ],
       "skill": "arena",
       "profile": "judgment",
@@ -207,9 +208,9 @@
     {
       "role": "architect runners",
       "models": [
-        "gpt-6-astra",
-        "gpt-6.1-sol",
-        "grok-4.7"
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "anthropic/claude-opus-5-5"
       ],
       "skill": "architect",
       "profile": "judgment"
@@ -217,8 +218,8 @@
     {
       "role": "interrogate reviewers",
       "models": [
-        "gpt-6.1-sol",
-        "grok-4.7"
+        "gpt-6.2-sol",
+        "anthropic/claude-opus-5-5"
       ],
       "skill": "interrogate",
       "profile": "judgment"

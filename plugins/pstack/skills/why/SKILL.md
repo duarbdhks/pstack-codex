@@ -15,7 +15,7 @@ Role defaults, stamped from `plugins/pstack/models.json` (edit there, rerun `too
 On Codex, dispatch each role below with the [Codex spawn contract](../poteto-mode/references/codex-tools.md#codex-spawn-contract): `agent_type: "default"`, the role as `task_name`, and the `model` and `reasoning_effort` pair resolved by [Codex routing](../poteto-mode/references/codex-routing.md). An omitted model inherits the parent and is an error.
 
 - why investigators: `gpt-6-luna`
-- why synthesizer: `gpt-6-astra`
+- why synthesizer: `gpt-6.3-astra`
 
 ## Codex runtime
 

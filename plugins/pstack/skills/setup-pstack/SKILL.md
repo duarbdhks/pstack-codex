@@ -65,23 +65,23 @@ Write `~/.claude/pstack-models.md` with the shape below. Overwrite the whole fil
 
 Per-role model overrides for pstack skills. Each pstack SKILL.md names its defaults in a Models section; the values here override those defaults. Delete a line to fall back to the skill default. A value of `inherit-parent` or `auto` runs that role on the parent session's model (the `Agent` call omits `model`); an alias entry in a panel list still counts toward that panel's fan-out.
 
-feature, refactoring: gpt-6.1-sol
-bug-fix: gpt-6.1-sol
-perf-issue: gpt-6.1-sol
-hillclimb: gpt-6.1-sol
-judgment and prose: gpt-6-astra
-strongest judgment: gpt-6-astra
+feature, refactoring: gpt-6.3-astra
+bug-fix: gpt-6.3-astra
+perf-issue: gpt-6.3-astra
+hillclimb: gpt-6.3-astra
+judgment and prose: gpt-6.3-astra
+strongest judgment: gpt-6.3-astra
 how explorer: gpt-6-luna
-how explainer: gpt-6-astra
+how explainer: gpt-6.3-astra
 why investigators: gpt-6-luna
-why synthesizer: gpt-6-astra
+why synthesizer: gpt-6.3-astra
 reflect tooling: gpt-6-luna
-reflect judgment, divergent, synthesizer: gpt-6-astra
-arena runners: gpt-6.1-sol, grok-4.7
-arena cross-judge pool: gpt-6-astra
+reflect judgment, divergent, synthesizer: gpt-6.3-astra
+arena runners: gpt-6.3-astra, anthropic/claude-opus-5-5
+arena cross-judge pool: gpt-6.3-astra
 swarm workers: gpt-6-luna
-architect runners: gpt-6-astra, gpt-6.1-sol, grok-4.7
-interrogate reviewers: gpt-6.1-sol, grok-4.7
+architect runners: gpt-6.3-astra, gpt-6.2-sol, anthropic/claude-opus-5-5
+interrogate reviewers: gpt-6.2-sol, anthropic/claude-opus-5-5
 ```
 
 ### 6. Wire it in
@@ -96,9 +96,9 @@ Tell the user where the override was written and which `CLAUDE.md` includes it. 
 
 Stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`).
 
-- Available models: GPT-6 Astra (`gpt-6-astra`), GPT-6.1 Sol (`gpt-6.1-sol`), Claude Opus 5.5 (`anthropic/claude-opus-5-5`), GPT-6 Luna (`gpt-6-luna`), Grok 4.7 (`grok-4.7`), DeepSeek Flash (`deepseek-flash`)
-- Default panel: `gpt-6-astra`, `gpt-6.1-sol`, `grok-4.7`
-- Single-role default: `gpt-6-astra`
+- Available models: GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), Claude Opus 5.5 (`anthropic/claude-opus-5-5`), Claude Sonnet 5.5 (`anthropic/claude-sonnet-5-5`), Claude Fable 5.2 (`anthropic/claude-fable-5-2`)
+- Default panel: `gpt-6.3-astra`, `gpt-6.2-sol`, `anthropic/claude-opus-5-5`
+- Single-role default: `gpt-6.3-astra`
 
 ## Codex runtime
 
