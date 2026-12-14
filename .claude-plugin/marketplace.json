@@ -1,0 +1,21 @@
+{
+  "name": "pstack-codex",
+  "description": "pstack을 Claude Code와 claude.ai에서도 쓰기 위한 마켓플레이스",
+  "owner": {
+    "name": "duarbdhks"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./plugins/pstack",
+      "description": "Rigorous, parallelizable agent workflows: go deep first, write less, verify everything",
+      "author": {
+        "name": "Lauren Tan"
+      },
+      "homepage": "https://github.com/duarbdhks/pstack-codex",
+      "repository": "https://github.com/duarbdhks/pstack-codex",
+      "license": "MIT",
+      "category": "development"
+    }
+  ]
+}
