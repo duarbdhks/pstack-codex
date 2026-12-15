@@ -2,6 +2,10 @@
 
 This record preserves the historical port and the deliberate Codex-native changes. Shared workflow content mirrors upstream; native execution and routing are owned here.
 
+## 0.11.17 Ordered model candidates
+
+Each role or panel slot can prefer the active OpenCodex provider and fall back in sheet order. Exhausted slots return to the parent while supported slots remain dispatchable.
+
 ## 0.11.16 OCX model refresh
 
 GPT-6.3 Astra is the default for implementation and judgment. Adaptive routing uses Astra at `high` for tiers that used Sol at `max`. Higher tiers keep Astra at `xhigh`, and routine and bounded evidence tasks keep Luna at `max`.

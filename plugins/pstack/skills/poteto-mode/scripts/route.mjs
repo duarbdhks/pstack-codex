@@ -77,6 +77,21 @@ function parseTask(task, where) {
 function parseSelection(value, where, routing) {
   if (!isObject(value)) throw new Error(where + ": expected a selection object");
   if (!("source" in value)) return { kind: "fixed", ...parsePair(value, where) };
+  if (value.source === "ordered") {
+    const extra = extraKeys(value, ["source", "preferOcxProvider", "candidates"]);
+    if (extra.length) throw new Error(where + ": ordered selection mixes in " + extra.join(", "));
+    if ("preferOcxProvider" in value && typeof value.preferOcxProvider !== "boolean") {
+      throw new Error(where + ": preferOcxProvider must be boolean");
+    }
+    if (!Array.isArray(value.candidates) || !value.candidates.length) {
+      throw new Error(where + ": ordered selection needs candidates");
+    }
+    return {
+      kind: "ordered",
+      preferOcxProvider: value.preferOcxProvider === true,
+      candidates: value.candidates.map((pair, i) => parsePair(pair, where + ".candidates[" + i + "]")),
+    };
+  }
   if (value.source === "ocx") {
     const extra = extraKeys(value, ["source", "fallback"]);
     if (extra.length) throw new Error(where + ": OCX selection mixes in " + extra.join(", "));
@@ -164,6 +179,15 @@ function lookupRole(role, ctx) {
 }
 
 function pick(selection, profile, task, ctx) {
+  if (selection.kind === "ordered") {
+    const state = selection.preferOcxProvider && ctx.readOcxOnce();
+    const provider = state.ok && state.providers?.get(state.model);
+    const available = selection.candidates.filter(pair => supports(ctx.contract, pair));
+    const preferred = provider && available.find(pair => state.providers.get(pair.model) === provider);
+    const requested = preferred || available[0];
+    if (!requested) return { skipped: true };
+    return { source: "ordered", requested: { ...requested } };
+  }
   if (selection.kind === "fixed") {
     requireSupported(ctx.contract, selection, "fixed selection");
     return { source: "fixed", requested: { model: selection.model, effort: selection.effort } };
@@ -213,6 +237,7 @@ function resolveEntry(entry, index, ctx) {
     const chosen = user
       ? { source: "user", requested: { ...user } }
       : pick(looked.selections[slot], looked.profile, task, ctx);
+    if (chosen.skipped) return { index, role: entry.role, slot, slots: looked.slotCount, skipped: true };
     return {
       index,
       role: entry.role,
@@ -266,10 +291,15 @@ export function resolveBatch(request, { catalog, ocx = () => ({ ok: false, reaso
     readOcxOnce: () => (ocxState ??= ocx()),
   };
   const entries = [];
+  const skipped = [];
   request.entries.forEach((entry, index) => {
-    try { entries.push(...resolveEntry(entry, index, ctx)); } catch (e) { errors.push("entries[" + index + "]: " + e.message); }
+    try {
+      for (const result of resolveEntry(entry, index, ctx)) {
+        (result.skipped ? skipped : entries).push(result);
+      }
+    } catch (e) { errors.push("entries[" + index + "]: " + e.message); }
   });
-  return errors.length ? { ok: false, errors } : { ok: true, contractDigest: ctx.digest, entries };
+  return errors.length ? { ok: false, errors } : { ok: true, contractDigest: ctx.digest, entries, ...(skipped.length && { skipped }) };
 }
 
 export function runCommand(cmd, args, timeoutMs) {
@@ -305,7 +335,13 @@ export function readOcx(run = runCommand) {
   if (!Array.isArray(injection.efforts) || !injection.efforts.includes(injection.effort)) {
     return { ok: false, reason: "OCX injection effort " + injection.effort + " is not in injection.efforts" };
   }
-  return { ok: true, model: injection.model, effort: injection.effort };
+  const providers = new Map();
+  if (Array.isArray(injection.available)) {
+    for (const row of injection.available) {
+      if (isText(row?.namespaced) && isText(row.provider)) providers.set(row.namespaced, row.provider);
+    }
+  }
+  return { ok: true, model: injection.model, effort: injection.effort, ...(providers.size && { providers }) };
 }
 
 export function escalate(input, { catalog, io }) {
