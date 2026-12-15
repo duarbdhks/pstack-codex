@@ -141,6 +141,36 @@ describe("adaptive tiers", () => {
 });
 
 describe("resolveBatch", () => {
+  test("ordered slots prefer provider, retain effort, and isolate exhaustion", () => {
+    const opus = { model: "anthropic/claude-opus-5-5", effort: "xhigh" };
+    const ordered = { source: "ordered", candidates: [ASTRA_HIGH, opus] };
+    const config = { roles: { "architect runners": [
+      { ...ordered, preferOcxProvider: true }, ordered, { ...ordered, candidates: [LUNA_MAX] },
+    ] } };
+    const entries = [{ role: "architect runners" }];
+    const injected = { model: "anthropic/claude-sonnet-5-5", effort: "low", multiAgentGuidanceEnabled: true,
+      efforts: ["low"], available: [opus.model, "anthropic/claude-sonnet-5-5"].map(namespaced => ({ namespaced, provider: "anthropic" })) };
+    let calls = 0;
+    const state = readOcx((cmd, args) => ({ status: 0, stdout: JSON.stringify(args[0] === "agent"
+      ? { injection: injected } : { proxy: { running: true }, startup: { routingKind: "opencodex-local" } }) }));
+    const run = contract => resolve({ config, entries, contract }, () => { calls++; return state; });
+    const result = run({ [opus.model]: ["xhigh"], [ASTRA_HIGH.model]: ["high"] });
+    expect(result.entries.map(e => e.requested)).toEqual([opus, ASTRA_HIGH]);
+    expect(result.skipped).toEqual([{ index: 0, role: "architect runners", slot: 2, slots: 3, skipped: true }]);
+    expect(calls).toBe(1);
+    expect(run({ [ASTRA_HIGH.model]: ["high"] }).entries[0].requested).toEqual(ASTRA_HIGH);
+    expect(resolve({ config, entries }).entries[0].requested).toEqual(ASTRA_HIGH);
+    expect(resolve({ config, entries }, OCX_ON).entries[0].requested).toEqual(ASTRA_HIGH);
+    expect(resolve({ config, entries: [{ role: "architect runners", user: SOL_HIGH }] }).entries[0].requested).toEqual(SOL_HIGH);
+  });
+
+  test("ordered selections reject malformed candidates and options", () => {
+    for (const fields of [{ candidates: [] }, { candidates: [{}] }, { candidates: [ASTRA_HIGH], preferOcxProvider: 1 }, { candidates: [SOL_HIGH], fallback: SOL_HIGH }]) {
+      const config = { defaults: { judgment: { source: "ordered", ...fields } } };
+      expect(resolve({ config, entries: [{ role: "judgment" }] }).ok).toBe(false);
+    }
+  });
+
   test("no sheet plus adaptiveAllowed routes every catalog panel slot and builds the spawn payload", () => {
     const task = { difficulty: "complex", failureCost: "high", reasoningDepth: "deep" };
     const result = resolve({ adaptiveAllowed: true, entries: [{ role: "architect runners", task, message: "design it" }, { role: "swarm workers", task: ROUTINE }] });

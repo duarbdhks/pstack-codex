@@ -247,6 +247,7 @@ export function codexModelNamesSection(models) {
     "Runtime selection:\n\n" +
     "Resolve every role and panel slot through `~/.codex/AGENTS.md` and the YAML in `~/.codex/pstack-models.md`. " +
     "Keep explicit fixed selections. OCX selections follow the injected model and effort unchanged, or use their complete fallback pair. " +
+    "Ordered selections use the first supported candidate after optional OCX provider preference. Handle skipped slots directly. " +
     "Adaptive selections use the task profile only when the user has enabled that policy. Preserve all panel slots, even when models repeat. " +
     "Use the executable resolver and receipt checks in [Codex routing](codex-routing.md). `auto` and `inherit-parent` are legacy aliases, not Codex selections."
   );

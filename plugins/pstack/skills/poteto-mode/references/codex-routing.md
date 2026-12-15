@@ -7,12 +7,19 @@ Before each dispatch batch, read the user's global policy and `pstack-models.md`
 | Form | YAML selection | Behavior |
 | --- | --- | --- |
 | Fixed | `{model, effort}` | preserve the exact pair |
+| Ordered | `{source: ordered, preferOcxProvider: true, candidates: [{model, effort}, ...]}` | choose one supported pair per slot |
 | OCX | `{source: ocx, fallback: {model, effort}}` | use a valid OCX injection, otherwise the complete fallback |
 | Adaptive | `{source: adaptive, profile}` | select a task tier from the named profile |
 
 A complete pair explicitly requested by the user for the current task wins. An unsupported pair, mixed form, or incomplete selection is an error. Adaptive has no implicit fallback to OCX or another model. Only an OCX availability failure uses its configured fallback. Every OCX fallback is validated even when injection is healthy.
 
 Adaptive requires both the compatible [policy block](codex-routing-policy.md) and `adaptiveAllowed: true` in the request. A marker mention or the block next to the known legacy OCX-only mandate does not enable it. Before enabling it, also check for other contradictory user rules. Existing role selections are never converted automatically. An existing sheet's missing role uses its evidence or judgment default; a missing required default is an error. An existing sheet can explicitly select adaptive defaults. The optional `defaults.implementation` supplies code tasks; when absent, legacy sheets retain their judgment default. An absent sheet uses catalog profiles only with adaptive authorization.
+
+## Ordered slots
+
+Use a nonempty list of exact pairs. When `preferOcxProvider` is true, match the injection model and candidate IDs to `injection.available[].namespaced` and prefer the same provider in list order. Keep the candidate's effort. If OCX or the provider is unknown or no preferred pair works, use the first supported pair in original order. Omit the flag or set it false to bypass OCX. A panel is still an outer array of slots.
+
+Dispatch only returned `entries`. Handle any exhausted slots in `skipped` directly, even if all slots were skipped. Never retry a dispatched write to change models.
 
 ## Task classification
 

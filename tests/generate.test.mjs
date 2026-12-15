@@ -58,6 +58,7 @@ describe("model policy", () => {
     expect(prose).toContain("Preserve all panel slots");
     expect(prose).not.toContain("Otherwise skip that panel seat");
     expect(prose).toContain("Adaptive selections");
+    expect(prose).toContain("Ordered selections");
     expect(prose).not.toContain("ocx-gpt-");
     const legacy = legacyModelNamesSection(models);
     expect(legacy).toContain("`gpt-6.2-sol` becomes `ocx-gpt-6-2-sol`");
@@ -69,6 +70,7 @@ describe("model policy", () => {
     const skill = readFileSync(join(import.meta.dir, "../plugins/pstack/skills/setup-pstack/SKILL.md"), "utf8");
     const codex = skill.split("## Codex\n")[1]?.split("## Claude Code\n")[0] ?? "";
     expect(codex).toContain("`source: ocx`");
+    expect(codex).toContain("`source: ordered`");
     expect(codex).toContain("fallback");
     expect(codex).toContain("role order");
     expect(codex).toContain("panel slots");

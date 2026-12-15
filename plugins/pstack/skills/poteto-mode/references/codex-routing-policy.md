@@ -1,6 +1,8 @@
 # pstack routing policy block
 
-This is the canonical selection-forms passage for the global `~/.codex/AGENTS.md`. It allows three forms, fixed, OCX and adaptive, side by side. `/setup-pstack` installs or migrates it only when the user asks, following [Install rules](#install-rules). The marker carries the version.
+This is the canonical selection-forms passage for the global `~/.codex/AGENTS.md`. It covers fixed, OCX and adaptive selections alongside ordered slots. `/setup-pstack` installs or migrates it only when the user asks, following [Install rules](#install-rules). The marker carries the version.
+
+An explicit ordered selection is independent of adaptive opt-in. Use `source: ordered` with nonempty `candidates` of exact pairs and optional boolean `preferOcxProvider`. See [ordered slots](codex-routing.md#ordered-slots). Preserve existing selections when migrating the adaptive block.
 
 ## Block
 
@@ -8,11 +10,12 @@ This is the canonical selection-forms passage for the global `~/.codex/AGENTS.md
 <!-- pstack-routing:1 -->
 Each default, role and panel slot in `~/.codex/pstack-models.md` uses exactly one selection form:
 
+- Ordered: `source: ordered` with `candidates` and optional `preferOcxProvider`. Dispatch the first supported pair in preference order. Handle skipped slots directly.
 - Fixed: `model` and `effort`, both non-empty strings. Use this form only for an explicit user choice.
 - OCX: `source: ocx` and `fallback: {model, effort}`. Resolve it through the OpenCodex injection adapter; use the complete fallback when the adapter's checks fail.
 - Adaptive: `source: adaptive`, `profile` naming an entry in pstack's `models.json` `codexRouting.profiles`. Classify the task on difficulty, failureCost and reasoningDepth, then resolve it with pstack's `route.mjs resolve`. Reject a failed resolution or unsupported pair before dispatch; adaptive does not silently substitute another model.
 
-A role's form changes only on the user's explicit choice. Reject incomplete selections, mixed forms and invalid OCX fallbacks before dispatch. Validate every fixed pair, fallback and resolved pair against the active spawn contract. Record the source as `fixed`, `ocx`, `adaptive`, `fallback` or `user`. Use the child's final `turn_context` as the receipt of what ran.
+A role's form changes only on the user's explicit choice. Reject incomplete selections, mixed forms and invalid OCX fallbacks before dispatch. Validate every fixed pair, fallback and resolved pair against the active spawn contract. Record the source as `fixed`, `ordered`, `ocx`, `adaptive`, `fallback` or `user`. Use the child's final `turn_context` as the receipt of what ran.
 <!-- /pstack-routing:1 -->
 ```
 
