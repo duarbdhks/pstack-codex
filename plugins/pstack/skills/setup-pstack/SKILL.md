@@ -79,11 +79,11 @@ why investigators: gpt-6-luna
 why synthesizer: gpt-6.3-astra
 reflect tooling: gpt-6-luna
 reflect judgment, divergent, synthesizer: gpt-6.3-astra
-arena runners: gpt-6.3-astra, anthropic/claude-opus-5-5
+arena runners: gpt-6.3-astra, anthropic/claude-opus-5-6
 arena cross-judge pool: gpt-6.3-astra
 swarm workers: gpt-6-luna
-architect runners: gpt-6.3-astra, gpt-6.2-sol, anthropic/claude-opus-5-5
-interrogate reviewers: gpt-6.2-sol, anthropic/claude-opus-5-5
+architect runners: gpt-6.3-astra, gpt-6.2-sol, anthropic/claude-opus-5-6
+interrogate reviewers: gpt-6.2-sol, anthropic/claude-opus-5-6
 ```
 
 ### 6. Wire it in
@@ -98,8 +98,8 @@ Tell the user where the override was written and which `CLAUDE.md` includes it. 
 
 Stamped from `plugins/pstack/models.json` (edit there, rerun `tools/generate.mjs`).
 
-- Available models: GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), Claude Opus 5.5 (`anthropic/claude-opus-5-5`), Claude Sonnet 5.5 (`anthropic/claude-sonnet-5-5`), Claude Fable 5.2 (`anthropic/claude-fable-5-2`)
-- Default panel: `gpt-6.3-astra`, `gpt-6.2-sol`, `anthropic/claude-opus-5-5`
+- Available models: GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`), Claude Opus 5.6 (`anthropic/claude-opus-5-6`), Claude Sonnet 5.6 (`anthropic/claude-sonnet-5-6`), Claude Fable 5.2 (`anthropic/claude-fable-5-2`)
+- Default panel: `gpt-6.3-astra`, `gpt-6.2-sol`, `anthropic/claude-opus-5-6`
 - Single-role default: `gpt-6.3-astra`
 
 ## Codex runtime

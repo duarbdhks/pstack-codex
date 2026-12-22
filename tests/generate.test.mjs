@@ -20,7 +20,7 @@ describe("model policy", () => {
   test("lists the seven OCX models and defaults implementation and judgment to Astra", () => {
     const roles = Object.fromEntries(models.roles.map(({ role, models }) => [role, models]));
     expect(models.singleRoleDefault).toBe("gpt-6.3-astra");
-    expect(models.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
+    expect(models.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-6"]);
     for (const role of ["feature, refactoring", "bug-fix", "perf-issue", "hillclimb"]) {
       expect(roles[role]).toEqual(["gpt-6.3-astra"]);
     }
@@ -31,13 +31,13 @@ describe("model policy", () => {
       expect(roles[role]).toEqual(["gpt-6.3-astra"]);
     }
     expect(roles["how critics"]).toBeUndefined();
-    expect(roles["arena runners"]).toEqual(["gpt-6.3-astra", "anthropic/claude-opus-5-5"]);
+    expect(roles["arena runners"]).toEqual(["gpt-6.3-astra", "anthropic/claude-opus-5-6"]);
     expect(roles["architect runners"]).toEqual(models.panel);
-    expect(roles["interrogate reviewers"]).toEqual(["gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
+    expect(roles["interrogate reviewers"]).toEqual(["gpt-6.2-sol", "anthropic/claude-opus-5-6"]);
     expect(models.available.map(({ slug }) => slug).sort()).toEqual([
       "anthropic/claude-fable-5-2",
-      "anthropic/claude-opus-5-5",
-      "anthropic/claude-sonnet-5-5",
+      "anthropic/claude-opus-5-6",
+      "anthropic/claude-sonnet-5-6",
       "gpt-6-luna",
       "gpt-6.1-terra",
       "gpt-6.2-sol",
@@ -46,7 +46,8 @@ describe("model policy", () => {
     const setup = setupModelsSection(models);
     expect(setup).toContain("GPT-6.3 Astra (`gpt-6.3-astra`)");
     expect(setup).toContain("GPT-6.2 Sol (`gpt-6.2-sol`)");
-    expect(setup).toContain("Claude Opus 5.5 (`anthropic/claude-opus-5-5`)");
+    expect(setup).toContain("Claude Opus 5.6 (`anthropic/claude-opus-5-6`)");
+    expect(setup).toContain("Claude Sonnet 5.6 (`anthropic/claude-sonnet-5-6`)");
   });
 
   test("routes every Codex role and panel slot through the shared policy", () => {
@@ -114,7 +115,7 @@ describe("routing catalog generation", () => {
     const generate = () => execFileSync(process.execPath, ["tools/generate.mjs"], { cwd: fixture, stdio: ["ignore", "pipe", "pipe"] });
     generate();
     const interrogate = readFileSync(interrogatePath, "utf8");
-    expect(interrogate).toContain("- interrogate reviewers: `gpt-6.2-sol`, `anthropic/claude-opus-5-5`");
+    expect(interrogate).toContain("- interrogate reviewers: `gpt-6.2-sol`, `anthropic/claude-opus-5-6`");
     expect(interrogate).toContain("[Codex spawn contract](../poteto-mode/references/codex-tools.md#codex-spawn-contract)");
     expect(interrogate).toContain("## Codex runtime");
     expect(interrogate).not.toContain("| Subagent | Default model |");

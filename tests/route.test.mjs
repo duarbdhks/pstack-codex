@@ -23,7 +23,7 @@ const CONTRACT = {
   "gpt-6-luna": ["medium", "high", "max"],
   "gpt-6.2-sol": ["medium", "high", "xhigh"],
   "gpt-6.3-astra": ["high", "xhigh"],
-  "anthropic/claude-opus-5-5": ["high", "xhigh"],
+  "anthropic/claude-opus-5-6": ["high", "xhigh"],
 };
 const LUNA_HIGH = { model: "gpt-6-luna", effort: "high" };
 const SOL_HIGH = { model: "gpt-6.2-sol", effort: "high" };
@@ -45,9 +45,9 @@ const SHEET = {
     "architect runners": [
       { source: "ocx", fallback: ASTRA_XHIGH },
       { source: "ocx", fallback: ASTRA_HIGH },
-      { source: "ocx", fallback: { model: "anthropic/claude-opus-5-5", effort: "xhigh" } },
+      { source: "ocx", fallback: { model: "anthropic/claude-opus-5-6", effort: "xhigh" } },
     ],
-    "interrogate reviewers": [SOL_HIGH, { model: "anthropic/claude-opus-5-5", effort: "high" }],
+    "interrogate reviewers": [SOL_HIGH, { model: "anthropic/claude-opus-5-6", effort: "high" }],
   },
 };
 
@@ -84,7 +84,7 @@ describe("models.json codexRouting", () => {
       "architect runners": "judgment",
       "interrogate reviewers": "judgment",
     });
-    expect(catalog.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"]);
+    expect(catalog.panel).toEqual(["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-6"]);
   });
 
   test("the default loader prefers the generated sibling and falls back to the source", () => {
@@ -142,14 +142,15 @@ describe("adaptive tiers", () => {
 
 describe("resolveBatch", () => {
   test("ordered slots prefer provider, retain effort, and isolate exhaustion", () => {
-    const opus = { model: "anthropic/claude-opus-5-5", effort: "xhigh" };
+    const opus = { model: "anthropic/claude-opus-5-6", effort: "xhigh" };
+    const sonnet = { model: "anthropic/claude-sonnet-5-6", effort: "high" };
     const ordered = { source: "ordered", candidates: [ASTRA_HIGH, opus] };
     const config = { roles: { "architect runners": [
       { ...ordered, preferOcxProvider: true }, ordered, { ...ordered, candidates: [LUNA_MAX] },
     ] } };
     const entries = [{ role: "architect runners" }];
-    const injected = { model: "anthropic/claude-sonnet-5-5", effort: "low", multiAgentGuidanceEnabled: true,
-      efforts: ["low"], available: [opus.model, "anthropic/claude-sonnet-5-5"].map(namespaced => ({ namespaced, provider: "anthropic" })) };
+    const injected = { model: sonnet.model, effort: "low", multiAgentGuidanceEnabled: true,
+      efforts: ["low"], available: [opus.model, sonnet.model].map(namespaced => ({ namespaced, provider: "anthropic" })) };
     let calls = 0;
     const state = readOcx((cmd, args) => ({ status: 0, stdout: JSON.stringify(args[0] === "agent"
       ? { injection: injected } : { proxy: { running: true }, startup: { routingKind: "opencodex-local" } }) }));
@@ -158,6 +159,11 @@ describe("resolveBatch", () => {
     expect(result.entries.map(e => e.requested)).toEqual([opus, ASTRA_HIGH]);
     expect(result.skipped).toEqual([{ index: 0, role: "architect runners", slot: 2, slots: 3, skipped: true }]);
     expect(calls).toBe(1);
+    const evidence = { source: "ordered", preferOcxProvider: true, candidates: [LUNA_MAX, sonnet] };
+    expect(resolve({
+      config: { defaults: { evidence } }, entries: [{ role: "evidence" }],
+      contract: { ...CONTRACT, [sonnet.model]: ["high"] },
+    }, state).entries[0].requested).toEqual(sonnet);
     expect(run({ [ASTRA_HIGH.model]: ["high"] }).entries[0].requested).toEqual(ASTRA_HIGH);
     expect(resolve({ config, entries }).entries[0].requested).toEqual(ASTRA_HIGH);
     expect(resolve({ config, entries }, OCX_ON).entries[0].requested).toEqual(ASTRA_HIGH);
@@ -249,7 +255,7 @@ describe("resolveBatch", () => {
     expect(pairs(result)).toEqual([
       ["fallback", "gpt-6.3-astra", "xhigh"],
       ["fallback", "gpt-6.3-astra", "high"],
-      ["fallback", "anthropic/claude-opus-5-5", "xhigh"],
+      ["fallback", "anthropic/claude-opus-5-6", "xhigh"],
     ]);
     expect(result.entries.every((e) => e.reason === "OCX proxy is not running")).toBe(true);
   });
@@ -265,8 +271,8 @@ describe("resolveBatch", () => {
   });
 
   test("an OCX injection outside the request contract falls back", () => {
-    const result = resolve({ config: SHEET, entries: [{ role: "bug-fix" }] }, { ok: true, model: "anthropic/claude-sonnet-5-5", effort: "high" });
-    expect(result.entries[0]).toMatchObject({ source: "fallback", requested: SOL_XHIGH, reason: "OCX injection anthropic/claude-sonnet-5-5/high is not supported by the request contract" });
+    const result = resolve({ config: SHEET, entries: [{ role: "bug-fix" }] }, { ok: true, model: "anthropic/claude-sonnet-5-6", effort: "high" });
+    expect(result.entries[0]).toMatchObject({ source: "fallback", requested: SOL_XHIGH, reason: "OCX injection anthropic/claude-sonnet-5-6/high is not supported by the request contract" });
   });
 
   test("the fallback is validated even when OCX works", () => {
@@ -286,10 +292,10 @@ describe("resolveBatch", () => {
     const result = resolve({ config: SHEET, entries: [{ role: "interrogate reviewers" }] }, OCX_ON);
     expect(pairs(result)).toEqual([
       ["fixed", "gpt-6.2-sol", "high"],
-      ["fixed", "anthropic/claude-opus-5-5", "high"],
+      ["fixed", "anthropic/claude-opus-5-6", "high"],
     ]);
     const narrow = resolveBatch({ contract: { "gpt-6.2-sol": ["high"] }, config: SHEET, entries: [{ role: "interrogate reviewers" }] }, { catalog });
-    expect(narrow.errors).toEqual(["entries[0]: fixed selection anthropic/claude-opus-5-5/high is not supported by the request contract"]);
+    expect(narrow.errors).toEqual(["entries[0]: fixed selection anthropic/claude-opus-5-6/high is not supported by the request contract"]);
   });
 
   test("an explicit user pair beats the sheet and adaptive routing for every slot", () => {
