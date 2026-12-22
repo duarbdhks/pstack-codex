@@ -72,7 +72,7 @@ Shared workflows may name `poteto-agent` or `general-purpose`. Translate their s
 Catalog defaults are stamped from `models.json`. The active spawn contract determines which exact model and effort pairs can run.
 
 - Catalog fallback for unlisted judgment: `gpt-6.3-astra`. Named defaults appear in each skill's Models section.
-- Default panel catalog: `gpt-6.3-astra`, `gpt-6.2-sol`, `anthropic/claude-opus-5-5`. `arena`, `architect`, and `interrogate` use the subsets in their Models sections.
+- Default panel catalog: `gpt-6.3-astra`, `gpt-6.2-sol`, `anthropic/claude-opus-5-6`. `arena`, `architect`, and `interrogate` use the subsets in their Models sections.
 
 Runtime selection:
 

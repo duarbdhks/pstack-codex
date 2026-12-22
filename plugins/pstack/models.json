@@ -1,13 +1,13 @@
 {
   "singleRoleDefault": "gpt-6.3-astra",
-  "panel": ["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"],
+  "panel": ["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-6"],
   "available": [
     { "label": "GPT-6.3 Astra", "slug": "gpt-6.3-astra" },
     { "label": "GPT-6.2 Sol", "slug": "gpt-6.2-sol" },
     { "label": "GPT-6.1 Terra", "slug": "gpt-6.1-terra" },
     { "label": "GPT-6 Luna", "slug": "gpt-6-luna" },
-    { "label": "Claude Opus 5.5", "slug": "anthropic/claude-opus-5-5" },
-    { "label": "Claude Sonnet 5.5", "slug": "anthropic/claude-sonnet-5-5" },
+    { "label": "Claude Opus 5.6", "slug": "anthropic/claude-opus-5-6" },
+    { "label": "Claude Sonnet 5.6", "slug": "anthropic/claude-sonnet-5-6" },
     { "label": "Claude Fable 5.2", "slug": "anthropic/claude-fable-5-2" }
   ],
   "codexRouting": {
@@ -43,10 +43,10 @@
     { "role": "why synthesizer", "models": ["gpt-6.3-astra"], "skill": "why", "profile": "judgment" },
     { "role": "reflect tooling", "models": ["gpt-6-luna"], "skill": "reflect", "profile": "evidence" },
     { "role": "reflect judgment, divergent, synthesizer", "models": ["gpt-6.3-astra"], "skill": "reflect", "profile": "judgment" },
-    { "role": "arena runners", "models": ["gpt-6.3-astra", "anthropic/claude-opus-5-5"], "skill": "arena", "profile": "implementation" },
+    { "role": "arena runners", "models": ["gpt-6.3-astra", "anthropic/claude-opus-5-6"], "skill": "arena", "profile": "implementation" },
     { "role": "arena cross-judge pool", "models": ["gpt-6.3-astra"], "skill": "arena", "profile": "judgment", "kind": "pool" },
     { "role": "swarm workers", "models": ["gpt-6-luna"], "skill": "swarm", "profile": "evidence" },
-    { "role": "architect runners", "models": ["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-5"], "skill": "architect", "profile": "judgment" },
-    { "role": "interrogate reviewers", "models": ["gpt-6.2-sol", "anthropic/claude-opus-5-5"], "skill": "interrogate", "profile": "judgment" }
+    { "role": "architect runners", "models": ["gpt-6.3-astra", "gpt-6.2-sol", "anthropic/claude-opus-5-6"], "skill": "architect", "profile": "judgment" },
+    { "role": "interrogate reviewers", "models": ["gpt-6.2-sol", "anthropic/claude-opus-5-6"], "skill": "interrogate", "profile": "judgment" }
   ]
 }

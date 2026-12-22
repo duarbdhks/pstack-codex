@@ -2,6 +2,10 @@
 
 This record preserves the historical port and the deliberate Codex-native changes. Shared workflow content mirrors upstream; native execution and routing are owned here.
 
+## 0.11.18 Claude Opus and Sonnet 5.6
+
+The model catalog replaces Claude Opus and Sonnet 5.5 with 5.6. The default panel, Arena, Architect, and Interrogate now list Opus 5.6. Existing user model sheets keep their own selections.
+
 ## 0.11.17 Ordered model candidates
 
 Each role or panel slot can prefer the active OpenCodex provider and fall back in sheet order. Exhausted slots return to the parent while supported slots remain dispatchable.
